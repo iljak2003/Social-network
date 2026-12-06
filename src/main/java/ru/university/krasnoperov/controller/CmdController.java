@@ -24,6 +24,8 @@ public class CmdController {
         this.scanner = scanner;
     }
 
+
+
     public void run() {
         while (true) {
             System.out.println("\n=== СОЦИАЛЬНАЯ СЕТЬ — МЕНЮ ===");
@@ -93,7 +95,9 @@ public class CmdController {
         System.out.print("Введите знак зодиака: ");
         String zodiacSign = scanner.nextLine();
 
-        User created = profileService.createUser(name, sex, age, zodiacSign);
+        User user = new User(UUID.randomUUID(), name, sex, age, zodiacSign);
+
+        User created = profileService.createUser(user);
         System.out.println("Создан пользователь: " + formatUser(created));
     }
 

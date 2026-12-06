@@ -19,10 +19,16 @@ public class ProfileSeviceTest {
         RelationsInMemmory relations = new RelationsInMemmory(userRepo);
         ProfileSevice service = new ProfileSevice(userRepo, relations);
 
-        User user = service.createUser("Иван", true, 25, "Овен");
-        assertNotNull(user.getId());
+        String name = "";
+        boolean sex = true;
+        int age = 25;
+        String zodiacSign = "";
 
-        assertTrue(service.getUserById(user.getId()).isPresent());
+        User user = new User(UUID.randomUUID(), name, sex, age, zodiacSign);
+
+        User created = service.createUser(user);
+
+        assertTrue(service.getUserById(created.getId()).isPresent());
 
         assertThrows(UserNotFoundException.class, () -> {
             service.updateName(UUID.randomUUID(), "Новое имя");

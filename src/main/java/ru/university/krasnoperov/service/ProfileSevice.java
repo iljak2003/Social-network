@@ -18,10 +18,9 @@ public class ProfileSevice {
     }
 
 
-    public User createUser(String name, boolean sex, int age, String zodiacSign) {
-        User user = new User(name, sex, age, zodiacSign);
-        relations.addUser(user.getId());
-        return userRepo.addUser(user);
+    public User createUser(User newUser) {
+        relations.addUser(newUser.getId());
+        return userRepo.addUser(newUser);
     }
 
     public void deleteUser(UUID id) {
