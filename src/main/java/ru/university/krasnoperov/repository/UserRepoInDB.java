@@ -33,7 +33,7 @@ public class UserRepoInDB implements UserRepo {
                 """;
 
         try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();) {
+             Statement statement = connection.createStatement()) {
             statement.execute(sql);
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -75,7 +75,7 @@ public class UserRepoInDB implements UserRepo {
                 """;
 
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)
         ) {
 
             preparedStatement.setObject(1, id);
@@ -93,9 +93,9 @@ public class UserRepoInDB implements UserRepo {
             }
             User user = new User(
                     resultSet.getObject("id", UUID.class),
-                    resultSet.getObject("name", String.class),
-                    resultSet.getObject("sex", boolean.class),
-                    resultSet.getObject("age", int.class),
+                    resultSet.getString("name"),
+                    resultSet.getBoolean("sex"),
+                    resultSet.getInt("age"),
                     zoidiacSign
             );
             return Optional.of(user);
@@ -173,9 +173,9 @@ public class UserRepoInDB implements UserRepo {
                 }
                 User user = new User(
                         resultSet.getObject("id", UUID.class),
-                        resultSet.getObject("name", String.class),
-                        resultSet.getObject("sex", boolean.class),
-                        resultSet.getObject("age", int.class),
+                        resultSet.getString("name"),
+                        resultSet.getBoolean("sex"),
+                        resultSet.getInt("age"),
                         zoidiacSign
                 );
                 data.put(user.getId(), user);

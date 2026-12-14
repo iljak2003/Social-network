@@ -1,29 +1,31 @@
 package ru.university.krasnoperov;
 
+
+import org.h2.jdbcx.JdbcDataSource;
 import ru.university.krasnoperov.controller.CmdController;
-import ru.university.krasnoperov.model.User;
 import ru.university.krasnoperov.repository.Relations;
-import ru.university.krasnoperov.repository.RelationsInMemmory;
+import ru.university.krasnoperov.repository.RelationsInDB;
 import ru.university.krasnoperov.repository.UserFoto;
-import ru.university.krasnoperov.repository.UserFotoInMemmory;
+import ru.university.krasnoperov.repository.UserFotoInDB;
 import ru.university.krasnoperov.repository.UserRepo;
-import ru.university.krasnoperov.repository.UserRepoInMemmory;
+import ru.university.krasnoperov.repository.UserRepoInDB;
 import ru.university.krasnoperov.service.FotoService;
 import ru.university.krasnoperov.service.ProfileSevice;
 import ru.university.krasnoperov.service.RelationService;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Scanner;
-import java.util.UUID;
 
 public class Main {
     public static void main(String[] args) {
 
-        Map<UUID, User> userMap = new HashMap<>();
-        UserRepo userRepo = new UserRepoInMemmory(userMap);
-        Relations relations = new RelationsInMemmory(userRepo);
-        UserFoto userFoto = new UserFotoInMemmory();
+        JdbcDataSource dataSource = new JdbcDataSource();
+        dataSource.setURL("jdbc:h2:C:\\Users\\iljak\\IdeaProjects\\Social-network\\data\\appdb;AUTO_SERVER=TRUE");
+        dataSource.setUser("sa");
+        dataSource.setPassword("");
+
+        UserRepo userRepo = new UserRepoInDB(dataSource);
+        UserFoto userFoto = new UserFotoInDB(dataSource);
+        Relations relations = new RelationsInDB(dataSource);
 
         ProfileSevice profileService = new ProfileSevice(userRepo, relations);
         RelationService relationService = new RelationService(relations, userRepo);
