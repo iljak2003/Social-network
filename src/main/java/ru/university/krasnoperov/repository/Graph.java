@@ -18,12 +18,15 @@ class Graph {
 
     // Method to add a new vertex to the graph
     public void addVertex(UUID vertex) {
-        adjacencyList.put(vertex, new ArrayList<>());
+        adjacencyList.putIfAbsent(vertex, new ArrayList<>());
     }
 
     // Method to add an edge between two vertices
     public void addEdge(UUID source, UUID destination) {
-        adjacencyList.get(source).add(destination);
+        List<UUID> neighbors = adjacencyList.get(source);
+        if (!neighbors.contains(destination)) {
+            neighbors.add(destination);
+        }
     }
 
     // Method to remove a vertex from the graph
@@ -46,7 +49,7 @@ class Graph {
 
     // Method to get the neighbors of a vertex
     public List<UUID> getNeighbors(UUID vertex) {
-        return adjacencyList.get(vertex);
+        return List.copyOf(adjacencyList.getOrDefault(vertex, List.of()));
     }
 
     // Method to print the graph

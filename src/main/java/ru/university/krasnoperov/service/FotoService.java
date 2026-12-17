@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.service;
 
+import ru.university.krasnoperov.exception.InvalidInputException;
 import ru.university.krasnoperov.exception.CantGetPhotosException;
 import ru.university.krasnoperov.exception.CantRateException;
 import ru.university.krasnoperov.exception.CantViewRatingException;
@@ -30,18 +31,25 @@ public class FotoService {
         }
     }
 
-    private boolean canView(UUID viewerId, UUID targetId){
-        return (viewerId.equals(targetId) || relations.isSub(viewerId, targetId) || relations.isFriends(viewerId, targetId))
-                && !(relations.isInBL(viewerId, targetId) || relations.isInBL(targetId, viewerId));
+    private boolean blocked(UUID viewer, UUID owner) {
+        return relations.isInBL(viewer, owner) || relations.isInBL(owner, viewer);
+    }
+
+    private void validateFoto(String name) {
+        if (name == null || name.isBlank() || name.length() > 100) {
+            throw new InvalidInputException("Введите непустое название фото длиной до 100 символов.");
+        }
     }
 
     public void addFoto(UUID id, String fotoName){
         validate(id);
+        validateFoto(fotoName);
         userFoto.addFoto(id, fotoName);
     }
 
     public void deleteFoto(UUID id, String fotoName){
         validate(id);
+        validateFoto(fotoName);
         userFoto.delFoto(id, fotoName);
     }
 
@@ -49,11 +57,11 @@ public class FotoService {
         validate(urId);
         validate(targetId);
 
-        if (!canView(urId, targetId) || !relations.isFriends(urId, targetId)
-                || relations.isInBL(urId, targetId) || relations.isInBL(targetId, urId)){
+        if (blocked(urId, targetId) || !relations.isFriends(urId, targetId)) {
             throw new CantRateException(targetId);
         }
 
+        validateFoto(fotoName);
         userFoto.rateFoto(targetId, fotoName);
 
     }
@@ -62,11 +70,11 @@ public class FotoService {
         validate(urId);
         validate(targetId);
 
-        if (!canView(urId, targetId) || !relations.isFriends(urId, targetId) || relations.isInBL(urId, targetId)
-                || relations.isInBL(targetId, urId)){
+        if (!urId.equals(targetId) && (blocked(urId, targetId) || !relations.isFriends(urId, targetId))) {
             throw new CantViewRatingException(targetId);
         }
 
+        validateFoto(fotoName);
         return userFoto.getLikes(targetId, fotoName);
     }
 
@@ -74,8 +82,8 @@ public class FotoService {
         validate(urId);
         validate(targetId);
 
-        if (!canView(urId, targetId) || relations.isInBL(urId, targetId)
-                || relations.isInBL(targetId, urId)){
+        if (!urId.equals(targetId) && (blocked(urId, targetId)
+                || (!relations.isSub(urId, targetId) && !relations.isFriends(urId, targetId)))) {
             throw new CantGetPhotosException(targetId);
         }
 

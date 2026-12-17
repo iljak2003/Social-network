@@ -1,17 +1,20 @@
 package ru.university.krasnoperov.repository;
 
+import ru.university.krasnoperov.exception.DuplicateFotoException;
+import ru.university.krasnoperov.exception.FotoNotFoundException;
+
 import java.util.*;
 
 public class UserFotoInMemmory implements UserFoto {
 
-    private Map<UUID, Map<String, Integer>> fotos = new HashMap<>();
+    private final Map<UUID, Map<String, Integer>> fotos = new HashMap<>();
 
     @Override
     public void addFoto(UUID id, String name) {
         Map<String, Integer> userFoto = fotos.computeIfAbsent(id, k -> new HashMap<>());
 
-        if (!userFoto.containsKey(name)) {
-            userFoto.put(name, 0);
+        if (userFoto.putIfAbsent(name, 0) != null) {
+            throw new DuplicateFotoException();
         }
     }
 
@@ -19,8 +22,8 @@ public class UserFotoInMemmory implements UserFoto {
     public void delFoto(UUID id, String name) {
         Map<String, Integer> userFoto = fotos.get(id);
 
-        if (userFoto != null){
-            userFoto.remove(name);
+        if (userFoto == null || userFoto.remove(name) == null) {
+            throw new FotoNotFoundException();
         }
     }
 
@@ -28,8 +31,8 @@ public class UserFotoInMemmory implements UserFoto {
     public void rateFoto(UUID id, String name) {
         Map<String, Integer> userFoto = fotos.get(id);
 
-        if (userFoto != null && userFoto.containsKey(name)) {
-            userFoto.put(name, userFoto.get(name) + 1);
+        if (userFoto == null || userFoto.computeIfPresent(name, (key, likes) -> likes + 1) == null) {
+            throw new FotoNotFoundException();
         }
     }
 

@@ -46,6 +46,7 @@ public class RelationsInMemmory implements Relations {
     public void addToBlackList(UUID yourId, UUID idToAddToBL) {
         blackList.addEdge(yourId, idToAddToBL);
         unFollow(yourId, idToAddToBL);
+        unFollow(idToAddToBL, yourId);
     }
 
     @Override

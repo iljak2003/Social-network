@@ -1,5 +1,8 @@
 package ru.university.krasnoperov.service;
 
+import ru.university.krasnoperov.exception.AlreadyFollowingException;
+import ru.university.krasnoperov.exception.NotFollowingException;
+import ru.university.krasnoperov.exception.FollowBlockedException;
 import ru.university.krasnoperov.exception.SameIdException;
 import ru.university.krasnoperov.exception.UserAlreadyInBlackListException;
 import ru.university.krasnoperov.exception.UserNotFoundException;
@@ -35,12 +38,25 @@ public class RelationService {
 
     public void follow(UUID yourId, UUID userTwo) {
         validate(yourId, userTwo);
+        if (relations.isInBL(yourId, userTwo) || relations.isInBL(userTwo, yourId)) {
+            throw new FollowBlockedException();
+        }
+        if (isFollowing(yourId, userTwo)) {
+            throw new AlreadyFollowingException();
+        }
         relations.follow(yourId, userTwo);
     }
 
     public void unFollow(UUID yourId, UUID userTwo) {
         validate(yourId, userTwo);
+        if (!isFollowing(yourId, userTwo)) {
+            throw new NotFollowingException();
+        }
         relations.unFollow(yourId, userTwo);
+    }
+
+    private boolean isFollowing(UUID from, UUID to) {
+        return relations.isSub(from, to) || relations.isFriends(from, to);
     }
 
     public boolean isFollowers(UUID firstId, UUID secondId) {

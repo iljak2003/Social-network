@@ -19,7 +19,7 @@ public class ProfileSeviceTest {
         RelationsInMemmory relations = new RelationsInMemmory(userRepo);
         ProfileSevice service = new ProfileSevice(userRepo, relations);
 
-        String name = "";
+        String name = "Иван";
         boolean sex = true;
         int age = 25;
         String zodiacSign = "";

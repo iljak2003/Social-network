@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public class CantRateException extends BusinessException {
     public CantRateException(UUID id) {
-        super("You can't rate photo of user: " + id);
+        super("Нельзя оценить фото пользователя " + id);
     }
 }

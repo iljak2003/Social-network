@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public class CantGetPhotosException extends BusinessException {
     public CantGetPhotosException(UUID id) {
-        super("You can't get photos from user: " + id);
+        super("Нет доступа к альбому пользователя " + id);
     }
 }

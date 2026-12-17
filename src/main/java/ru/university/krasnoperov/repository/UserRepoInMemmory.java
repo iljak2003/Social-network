@@ -1,5 +1,7 @@
 package ru.university.krasnoperov.repository;
 
+import ru.university.krasnoperov.exception.DuplicateUserException;
+import ru.university.krasnoperov.exception.UserNotFoundException;
 import ru.university.krasnoperov.model.User;
 
 import java.util.HashMap;
@@ -21,7 +23,9 @@ public class UserRepoInMemmory implements UserRepo {
 
     @Override
     public User addUser(User newUser) {
-        data.put(newUser.getId(), newUser);
+        if (data.putIfAbsent(newUser.getId(), newUser) != null) {
+            throw new DuplicateUserException();
+        }
         return newUser;
     }
 
@@ -37,7 +41,9 @@ public class UserRepoInMemmory implements UserRepo {
 
     @Override
     public User updateUser(User updateUser) {
-        data.put(updateUser.getId(), updateUser);
+        if (data.replace(updateUser.getId(), updateUser) == null) {
+            throw new UserNotFoundException(updateUser.getId());
+        }
         return updateUser;
     }
 

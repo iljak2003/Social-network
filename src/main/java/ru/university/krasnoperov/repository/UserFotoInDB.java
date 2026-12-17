@@ -1,9 +1,14 @@
 package ru.university.krasnoperov.repository;
 
+import ru.university.krasnoperov.exception.DatabaseException;
+import ru.university.krasnoperov.exception.DuplicateFotoException;
+import ru.university.krasnoperov.exception.FotoNotFoundException;
+
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +38,8 @@ public class UserFotoInDB implements UserFoto{
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement();) {
             statement.execute(sql);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -44,8 +49,7 @@ public class UserFotoInDB implements UserFoto{
         String sql = """
                 INSERT INTO fotos(user_id, name, likes)
                 values(?, ?, ?)
-                """
-                ;
+                """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)){
@@ -56,8 +60,11 @@ public class UserFotoInDB implements UserFoto{
 
             preparedStatement.executeUpdate();
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateFotoException();
+            }
+            throw new DatabaseException(e);
         }
     }
 
@@ -66,18 +73,19 @@ public class UserFotoInDB implements UserFoto{
         String sql = """
                 DELETE FROM fotos
                 where user_id = ? AND name = ?
-                """
-                ;
+                """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)){
 
             preparedStatement.setObject(1, id);
             preparedStatement.setObject(2, name);
 
-            preparedStatement.executeUpdate();
+            if (preparedStatement.executeUpdate() == 0) {
+                throw new FotoNotFoundException();
+            }
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -87,8 +95,7 @@ public class UserFotoInDB implements UserFoto{
                 UPDATE fotos
                 set likes = likes + 1
                 where user_id = ? AND name = ?
-                """
-                ;
+                """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)){
@@ -96,10 +103,12 @@ public class UserFotoInDB implements UserFoto{
             preparedStatement.setObject(1, id);
             preparedStatement.setObject(2, name);
 
-            preparedStatement.executeUpdate();
+            if (preparedStatement.executeUpdate() == 0) {
+                throw new FotoNotFoundException();
+            }
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
 
     }
@@ -109,8 +118,7 @@ public class UserFotoInDB implements UserFoto{
         String sql = """
                 SELECT likes FROM fotos
                 where user_id = ? AND name = ?
-                """
-                ;
+                """;
 
         try (Connection connection = dataSource.getConnection();
         PreparedStatement preparedStatement = connection.prepareStatement(sql)){
@@ -126,8 +134,8 @@ public class UserFotoInDB implements UserFoto{
 
             return Optional.empty();
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -136,8 +144,7 @@ public class UserFotoInDB implements UserFoto{
         String sql = """
                 SELECT name FROM fotos
                 where user_id = ?
-                """
-                ;
+                """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)){
@@ -153,8 +160,8 @@ public class UserFotoInDB implements UserFoto{
 
             return fotos;
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 }

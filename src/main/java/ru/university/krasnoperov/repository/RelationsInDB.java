@@ -1,5 +1,7 @@
 package ru.university.krasnoperov.repository;
 
+import ru.university.krasnoperov.exception.DatabaseException;
+
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ public class RelationsInDB implements Relations {
              Statement statement = connection.createStatement()) {
             statement.execute(sql);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -60,7 +62,7 @@ public class RelationsInDB implements Relations {
 
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -78,7 +80,7 @@ public class RelationsInDB implements Relations {
 
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -91,21 +93,35 @@ public class RelationsInDB implements Relations {
                 """;
         String unfollowSql = """
                 DELETE FROM relations
-                WHERE user_id = ? AND another_user_id = ? AND status = 'follow'
+                WHERE status = 'follow' AND ((user_id = ? AND another_user_id = ?)
+                    OR (user_id = ? AND another_user_id = ?))
                 """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement addStatement = connection.prepareStatement(addSql);
              PreparedStatement unfollowStatement = connection.prepareStatement(unfollowSql)) {
-            addStatement.setObject(1, yourId);
-            addStatement.setObject(2, idToAddToBL);
-            addStatement.executeUpdate();
+            connection.setAutoCommit(false);
+            try {
+                addStatement.setObject(1, yourId);
+                addStatement.setObject(2, idToAddToBL);
+                addStatement.executeUpdate();
 
-            unfollowStatement.setObject(1, yourId);
-            unfollowStatement.setObject(2, idToAddToBL);
-            unfollowStatement.executeUpdate();
+                unfollowStatement.setObject(1, yourId);
+                unfollowStatement.setObject(2, idToAddToBL);
+                unfollowStatement.setObject(3, idToAddToBL);
+                unfollowStatement.setObject(4, yourId);
+                unfollowStatement.executeUpdate();
+                connection.commit();
+            } catch (SQLException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                throw e;
+            }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -123,7 +139,7 @@ public class RelationsInDB implements Relations {
 
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -143,7 +159,7 @@ public class RelationsInDB implements Relations {
                 return resultSet.next();
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -171,7 +187,7 @@ public class RelationsInDB implements Relations {
                 return resultSet.getInt(1) == 2;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -201,7 +217,7 @@ public class RelationsInDB implements Relations {
                 return resultSet.next();
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -224,7 +240,7 @@ public class RelationsInDB implements Relations {
                 return result;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 
@@ -247,7 +263,7 @@ public class RelationsInDB implements Relations {
                 return result;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DatabaseException(e);
         }
     }
 }

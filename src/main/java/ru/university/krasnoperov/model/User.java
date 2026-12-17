@@ -16,12 +16,7 @@ public class User {
         this.sex = sex;
         this.age = age;
 
-        if (zodiacSign.equals("-")){
-            this.zodiacSign = null;
-        }else{
-            this.zodiacSign = zodiacSign;
-        }
-
+        setZodiacSign(zodiacSign);
     }
 
     public UUID getId(){
@@ -33,7 +28,7 @@ public class User {
     }
 
     public void setZodiacSign(String zodiacSign) {
-        this.zodiacSign = zodiacSign;
+        this.zodiacSign = "-".equals(zodiacSign) ? null : zodiacSign;
     }
 
     public boolean getSex() {

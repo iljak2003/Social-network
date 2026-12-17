@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public class CantViewRatingException extends BusinessException {
     public CantViewRatingException(UUID id) {
-        super("You can't view rating photo of user: " + id);
+        super("Нет доступа к лайкам пользователя " + id);
     }
 }

@@ -1,5 +1,7 @@
 package ru.university.krasnoperov;
 
+import ru.university.krasnoperov.exception.DatabaseException;
+
 
 import org.h2.jdbcx.JdbcDataSource;
 import ru.university.krasnoperov.controller.CmdController;
@@ -18,8 +20,16 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
 
+        try {
+            run();
+        } catch (DatabaseException e) {
+            System.out.println("Не удалось запустить приложение. " + e.getMessage());
+        }
+    }
+
+    private static void run() {
         JdbcDataSource dataSource = new JdbcDataSource();
-        dataSource.setURL("jdbc:h2:C:\\Users\\iljak\\IdeaProjects\\Social-network\\data\\appdb;AUTO_SERVER=TRUE");
+        dataSource.setURL("jdbc:h2:./data/appdb;AUTO_SERVER=TRUE");
         dataSource.setUser("sa");
         dataSource.setPassword("");
 

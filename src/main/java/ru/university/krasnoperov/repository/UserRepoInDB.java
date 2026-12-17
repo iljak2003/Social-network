@@ -1,11 +1,15 @@
 package ru.university.krasnoperov.repository;
 
+import ru.university.krasnoperov.exception.DatabaseException;
+import ru.university.krasnoperov.exception.DuplicateUserException;
+import ru.university.krasnoperov.exception.UserNotFoundException;
 import ru.university.krasnoperov.model.User;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,8 +39,8 @@ public class UserRepoInDB implements UserRepo {
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement()) {
             statement.execute(sql);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -59,10 +63,11 @@ public class UserRepoInDB implements UserRepo {
 
             return newUser;
 
-        } catch (Exception e) {
-
-            throw new RuntimeException(e);
-
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateUserException();
+            }
+            throw new DatabaseException(e);
         }
 
     }
@@ -86,21 +91,16 @@ public class UserRepoInDB implements UserRepo {
                 return Optional.empty();
             }
 
-            String zoidiacSign = resultSet.getObject("zodiac_sign", String.class);
-
-            if (zoidiacSign == null) {
-                zoidiacSign = "-";
-            }
             User user = new User(
                     resultSet.getObject("id", UUID.class),
                     resultSet.getString("name"),
                     resultSet.getBoolean("sex"),
                     resultSet.getInt("age"),
-                    zoidiacSign
+                    resultSet.getString("zodiac_sign")
             );
             return Optional.of(user);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -116,8 +116,8 @@ public class UserRepoInDB implements UserRepo {
             preparedStatement.setObject(1, id);
 
             return preparedStatement.executeUpdate() != 0;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
@@ -141,19 +141,20 @@ public class UserRepoInDB implements UserRepo {
             preparedStatement.setObject(4, updateUser.getZodiacSign());
             preparedStatement.setObject(5, updateUser.getId());
 
-            preparedStatement.executeUpdate();
+            if (preparedStatement.executeUpdate() == 0) {
+                throw new UserNotFoundException(updateUser.getId());
+            }
 
 
             return updateUser;
 
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 
 
-    //дописать кастомный экзепшен и доделать часть кэтч
     @Override
     public Map<UUID, User> getData() {
         String sql = """
@@ -167,22 +168,18 @@ public class UserRepoInDB implements UserRepo {
 
             Map<UUID, User> data = new HashMap<>();
             while (resultSet.next()) {
-                String zoidiacSign = resultSet.getObject("zodiac_sign", String.class);
-                if (zoidiacSign == null) {
-                    zoidiacSign = "-";
-                }
                 User user = new User(
                         resultSet.getObject("id", UUID.class),
                         resultSet.getString("name"),
                         resultSet.getBoolean("sex"),
                         resultSet.getInt("age"),
-                        zoidiacSign
+                        resultSet.getString("zodiac_sign")
                 );
                 data.put(user.getId(), user);
             }
             return data;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
     }
 }
