@@ -1,5 +1,4 @@
 package ru.university.krasnoperov.model;
-
 import java.util.UUID;
 
 public class User {
@@ -8,20 +7,16 @@ public class User {
     private int age;
     private boolean sex;
     private String zodiacSign;
-    private UUID id = UUID.randomUUID();
+    private final UUID id;
 
-    public User(String name, boolean sex, int age, String zodiacSign) {
+    public User(UUID id, String name, boolean sex, int age, String zodiacSign) {
 
+        this.id = id;
         this.name = name;
         this.sex = sex;
         this.age = age;
 
-        if (zodiacSign.equals("-")){
-            this.zodiacSign = null;
-        }else{
-            this.zodiacSign = zodiacSign;
-        }
-
+        setZodiacSign(zodiacSign);
     }
 
     public UUID getId(){
@@ -33,10 +28,10 @@ public class User {
     }
 
     public void setZodiacSign(String zodiacSign) {
-        this.zodiacSign = zodiacSign;
+        this.zodiacSign = "-".equals(zodiacSign) ? null : zodiacSign;
     }
 
-    public boolean isSex() {
+    public boolean getSex() {
         return sex;
     }
 

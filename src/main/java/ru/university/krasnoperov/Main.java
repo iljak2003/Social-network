@@ -1,17 +1,48 @@
 package ru.university.krasnoperov;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import ru.university.krasnoperov.exception.DatabaseException;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+
+import org.h2.jdbcx.JdbcDataSource;
+import ru.university.krasnoperov.controller.CmdController;
+import ru.university.krasnoperov.repository.Relations;
+import ru.university.krasnoperov.repository.RelationsInDB;
+import ru.university.krasnoperov.repository.UserFoto;
+import ru.university.krasnoperov.repository.UserFotoInDB;
+import ru.university.krasnoperov.repository.UserRepo;
+import ru.university.krasnoperov.repository.UserRepoInDB;
+import ru.university.krasnoperov.service.FotoService;
+import ru.university.krasnoperov.service.ProfileSevice;
+import ru.university.krasnoperov.service.RelationService;
+
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+
+        try {
+            run();
+        } catch (DatabaseException e) {
+            System.out.println("Не удалось запустить приложение. " + e.getMessage());
         }
+    }
+
+    private static void run() {
+        JdbcDataSource dataSource = new JdbcDataSource();
+        dataSource.setURL("jdbc:h2:./data/appdb;AUTO_SERVER=TRUE");
+        dataSource.setUser("sa");
+        dataSource.setPassword("");
+
+        UserRepo userRepo = new UserRepoInDB(dataSource);
+        UserFoto userFoto = new UserFotoInDB(dataSource);
+        Relations relations = new RelationsInDB(dataSource);
+
+        ProfileSevice profileService = new ProfileSevice(userRepo, relations);
+        RelationService relationService = new RelationService(relations, userRepo);
+        FotoService fotoService = new FotoService(userRepo, relations, userFoto);
+
+        Scanner scanner = new Scanner(System.in);
+        CmdController cmdController = new CmdController(profileService, relationService, fotoService, scanner);
+        cmdController.run();
     }
 }
