@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: social-network
+
+  datasource:
+    url: jdbc:h2:./data/appdb;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
