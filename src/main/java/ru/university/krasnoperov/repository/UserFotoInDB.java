@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.repository;
 
+import org.springframework.stereotype.Repository;
 import ru.university.krasnoperov.exception.DatabaseException;
 import ru.university.krasnoperov.exception.DuplicateFotoException;
 import ru.university.krasnoperov.exception.FotoNotFoundException;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public class UserFotoInDB implements UserFoto{
 
     private final DataSource dataSource;

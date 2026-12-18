@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.repository;
 
+import org.springframework.stereotype.Repository;
 import ru.university.krasnoperov.exception.DatabaseException;
 
 import javax.sql.DataSource;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Repository
 public class RelationsInDB implements Relations {
 
     private final DataSource dataSource;

@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.service;
 
+import org.springframework.stereotype.Service;
 import ru.university.krasnoperov.exception.InvalidInputException;
 import ru.university.krasnoperov.exception.UserNotFoundException;
 import ru.university.krasnoperov.model.User;
@@ -8,6 +9,7 @@ import ru.university.krasnoperov.repository.UserRepo;
 
 import java.util.*;
 
+@Service
 public class ProfileSevice {
     private final UserRepo userRepo;
     private final Relations relations;

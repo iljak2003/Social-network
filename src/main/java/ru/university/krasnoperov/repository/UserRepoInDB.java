@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.repository;
 
+import org.springframework.stereotype.Repository;
 import ru.university.krasnoperov.exception.DatabaseException;
 import ru.university.krasnoperov.exception.DuplicateUserException;
 import ru.university.krasnoperov.exception.UserNotFoundException;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public class UserRepoInDB implements UserRepo {
 
     private final DataSource dataSource;

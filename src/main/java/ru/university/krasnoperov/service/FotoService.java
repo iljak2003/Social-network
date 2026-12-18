@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.service;
 
+import org.springframework.stereotype.Service;
 import ru.university.krasnoperov.exception.InvalidInputException;
 import ru.university.krasnoperov.exception.CantGetPhotosException;
 import ru.university.krasnoperov.exception.CantRateException;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
 public class FotoService {
 
     private final UserRepo userRepo;

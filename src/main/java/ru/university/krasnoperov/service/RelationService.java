@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.service;
 
+import org.springframework.stereotype.Service;
 import ru.university.krasnoperov.exception.AlreadyFollowingException;
 import ru.university.krasnoperov.exception.NotFollowingException;
 import ru.university.krasnoperov.exception.FollowBlockedException;
@@ -13,6 +14,7 @@ import ru.university.krasnoperov.repository.UserRepo;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class RelationService {
 
     private final Relations relations;
