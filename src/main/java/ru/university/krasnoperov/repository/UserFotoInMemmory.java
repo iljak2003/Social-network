@@ -7,47 +7,62 @@ import java.util.*;
 
 public class UserFotoInMemmory implements UserFoto {
 
-    private final Map<UUID, Map<String, Integer>> fotos = new HashMap<>();
+    private record Key(UUID id, String name) {}
+    private final Map<Key, String> files = new HashMap<>();
+    private final Map<UUID, Map<String, Set<UUID>>> fotos = new HashMap<>();
 
     @Override
     public void addFoto(UUID id, String name) {
-        Map<String, Integer> userFoto = fotos.computeIfAbsent(id, k -> new HashMap<>());
+        Map<String, Set<UUID>> userFoto = fotos.computeIfAbsent(id, k -> new HashMap<>());
 
-        if (userFoto.putIfAbsent(name, 0) != null) {
+        if (userFoto.putIfAbsent(name, new HashSet<>()) != null) {
             throw new DuplicateFotoException();
         }
     }
 
     @Override
+    public void addFoto(UUID id, String name, String fileName) {
+        addFoto(id, name);
+        if (fileName != null) {
+            files.put(new Key(id, name), fileName);
+        }
+    }
+
+    @Override
+    public Optional<String> getFileName(UUID id, String name) {
+        return Optional.ofNullable(files.get(new Key(id, name)));
+    }
+
+    @Override
     public void delFoto(UUID id, String name) {
-        Map<String, Integer> userFoto = fotos.get(id);
+        Map<String, Set<UUID>> userFoto = fotos.get(id);
 
         if (userFoto == null || userFoto.remove(name) == null) {
             throw new FotoNotFoundException();
         }
+        files.remove(new Key(id, name));
     }
 
     @Override
-    public void rateFoto(UUID id, String name) {
-        Map<String, Integer> userFoto = fotos.get(id);
+    public void rateFoto(UUID viewer, UUID id, String name) {
+        Set<UUID> likes = fotos.getOrDefault(id, Map.of()).get(name);
+        if (likes == null) throw new FotoNotFoundException();
+        likes.add(viewer);
+    }
 
-        if (userFoto == null || userFoto.computeIfPresent(name, (key, likes) -> likes + 1) == null) {
-            throw new FotoNotFoundException();
-        }
+    @Override
+    public boolean hasLiked(UUID viewer, UUID id, String name) {
+        return fotos.getOrDefault(id, Map.of()).getOrDefault(name, Set.of()).contains(viewer);
     }
 
     @Override
     public Optional<Integer> getLikes(UUID id, String name) {
-        Map<String, Integer> userFoto = fotos.get(id);
-        if (userFoto == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(userFoto.get(name));
+        return Optional.ofNullable(fotos.getOrDefault(id, Map.of()).get(name)).map(Set::size);
     }
 
     @Override
     public List<String> getFotos(UUID id) {
-        Map<String, Integer> userFoto = fotos.get(id);
+        Map<String, Set<UUID>> userFoto = fotos.get(id);
         if (userFoto == null) {
             return List.of();
         }

@@ -97,7 +97,6 @@ public class ProfileSevice {
         for (User user : userRepo.getData().values()) {
             users.add(user);
         }
-
         return users;
     }
 

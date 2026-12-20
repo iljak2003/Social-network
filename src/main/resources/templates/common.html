@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|Круг — ${title}|">Круг</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:fragment="header(section)">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg viewBox="0 0 42 36" aria-hidden="true"><g fill="none" stroke-width="6"><circle cx="15" cy="18" r="12" stroke="#146b59"/><circle cx="27" cy="18" r="12" stroke="#ed8755"/></g></svg>Круг</a>
+    <nav>
+      <a href="/" th:classappend="${section == 'people'} ? 'active'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 7m1 4q4 1 4 6"/></svg> Люди</a>
+      <a href="/mine" th:classappend="${section == 'mine'} ? 'active'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 7 0 0 0-16 0 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg> Моя страница</a>
+      <a href="/?tab=following" th:classappend="${section == 'links'} ? 'active'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z"/></svg> Мои связи</a>
+    </nav>
+    <div id="account"><a class="btn" href="/?tab=choose"><strong th:text="${me == null ? 'Выбрать профиль' : me.name}"></strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a></div>
+  </div>
+</header>
+<div th:fragment="cover(card)" class="cover">
+  <img th:src="@{/cover{n}.svg(n=${card.theme})}" alt="">
+</div>
+<span th:fragment="avatar(card)" class="avatar big" th:classappend="|theme${card.theme}|" th:text="${card.initials}"></span>
+<div th:fragment="userDetails(card)" class="meta">
+  <span th:text="${card.age}"></span><i></i><span th:text="${card.user.sex ? 'Мужской' : 'Женский'}"></span>
+  <th:block th:if="${card.user.zodiacSign != null}"><i></i><span th:text="${card.user.zodiacSign}"></span></th:block>
+</div>
+</body>
+</html>

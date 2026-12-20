@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.repository;
 
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.stereotype.Repository;
 import ru.university.krasnoperov.exception.DatabaseException;
 import ru.university.krasnoperov.exception.DuplicateUserException;
@@ -23,7 +24,7 @@ public class UserRepoInDB implements UserRepo {
     private final DataSource dataSource;
 
     public UserRepoInDB(DataSource dataSource) {
-        this.dataSource = dataSource;
+        this.dataSource = new TransactionAwareDataSourceProxy(dataSource);
         initializationTable();
     }
 

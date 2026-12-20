@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common :: head(${card.user.name})}"></head>
+<body>
+<header th:replace="~{common :: header(${own ? 'mine' : 'people'})}"></header>
+<main class="wrap">
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Все люди</a>
+  <article class="panel">
+    <div th:replace="~{common :: cover(${card})}"></div>
+    <div class="info">
+      <span th:replace="~{common :: avatar(${card})}"></span>
+      <div class="row">
+        <h1 th:text="${card.user.name}"></h1>
+        <div class="actions" th:if="${own}">
+          <a class="btn" href="/edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg> Редактировать</a>
+          <a class="btn primary" href="#upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Добавить фото</a>
+        </div>
+        <a class="btn primary" th:if="${me == null}" href="/?tab=choose">Выбрать свой профиль</a>
+        <form class="actions" th:if="${me != null and !own}" th:action="@{/profile/{id}/relation(id=${card.user.id})}" method="post">
+          <button th:if="${blocked}" name="action" value="unblock">Разблокировать</button>
+          <th:block th:unless="${blocked}">
+            <button class="primary" name="action" th:value="${subscribed ? 'unfollow' : 'follow'}" th:text="${subscribed ? 'Отписаться' : 'Подписаться'}"></button>
+            <details><summary class="danger">Заблокировать</summary>
+              <p>Обе подписки будут отменены.</p><button name="action" value="block" class="danger">Подтвердить</button>
+            </details>
+          </th:block>
+        </form>
+      </div>
+      <div th:replace="~{common :: userDetails(${card})}"></div>
+    </div>
+  </article>
+  <div class="tabs">
+    <a class="active" href="#album">Фотографии</a>
+    <a th:if="${own}" href="/?tab=friends">Друзья</a>
+    <a th:if="${own}" href="/?tab=following">Подписки</a>
+    <span class="badge" th:if="${friend}">Вы друзья</span>
+  </div>
+  <section id="upload" class="panel popup" th:if="${own}">
+    <div class="row"><h2>Добавить фото</h2><a class="btn" href="#album">Закрыть</a></div>
+    <form method="post" enctype="multipart/form-data" th:action="@{/profile/{id}/upload(id=${me.id})}">
+      <label>Фотография до 1 МБ<input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+      <label>Название<input name="name" maxlength="100" required></label>
+      <button class="primary">Загрузить</button>
+    </form>
+  </section>
+  <section id="album">
+    <div th:unless="${own or subscribed}" class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg><h2 th:text="${blocked ? 'Профиль заблокирован' : 'Закрытый альбом'}"></h2>
+      <p th:unless="${blocked}" th:text="${me == null ? 'Выберите свой профиль' : 'Подпишитесь, чтобы видеть фотографии'}"></p>
+    </div>
+    <div th:if="${(own or subscribed) and album.isEmpty()}" class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M16 8h.1"/></svg><h2>Пока нет фотографий</h2></div>
+    <div class="photos">
+      <article class="card" th:each="photo, stat : ${album}">
+        <a class="photo" th:href="|#photo${stat.index}|">
+          <img loading="lazy" th:src="@{/users/{id}/photos/file(id=${card.user.id},viewer=${me.id},fotoName=${photo.name})}" th:alt="${photo.name}">
+        </a>
+        <a class="lightbox" th:id="|photo${stat.index}|" href="#album" aria-label="Закрыть фото">
+          <img loading="lazy" th:src="@{/users/{id}/photos/file(id=${card.user.id},viewer=${me.id},fotoName=${photo.name})}" th:alt="${photo.name}">
+        </a>
+        <div class="caption row">
+          <strong th:text="${photo.name}"></strong>
+          <form th:if="${friend}" method="post" th:action="@{/profile/{id}/like(id=${card.user.id})}">
+            <button class="icon like" th:disabled="${photo.liked}" th:aria-label="${photo.liked ? 'Вы уже поставили лайк' : 'Поставить лайк'}" name="name" th:value="${photo.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z"/></svg><span th:text="${photo.likes}"></span></button>
+          </form>
+          <span th:if="${own}" class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z"/></svg><span th:text="${photo.likes}"></span></span>
+        </div>
+        <details th:if="${own}" class="caption">
+          <summary class="danger">Удалить фото</summary>
+          <form method="post" th:action="@{/profile/{id}/remove(id=${me.id})}">
+            <button class="danger" name="name" th:value="${photo.name}">Подтвердить удаление</button>
+          </form>
+        </details>
+      </article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

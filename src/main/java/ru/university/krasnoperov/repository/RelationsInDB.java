@@ -1,5 +1,6 @@
 package ru.university.krasnoperov.repository;
 
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Repository;
 import ru.university.krasnoperov.exception.DatabaseException;
 
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
+@DependsOn("userRepoInDB")
 public class RelationsInDB implements Relations {
 
     private final DataSource dataSource;
