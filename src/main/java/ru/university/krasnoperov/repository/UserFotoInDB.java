@@ -142,6 +142,20 @@ public class UserFotoInDB implements UserFoto{
     }
 
     @Override
+    public void removeLike(UUID viewer, UUID id, String name) {
+        String sql = "DELETE FROM photo_likes WHERE owner_id = ? AND photo_name = ? AND viewer_id = ?";
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setObject(1, id);
+            statement.setString(2, name);
+            statement.setObject(3, viewer);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+    }
+
+    @Override
     public boolean hasLiked(UUID viewer, UUID id, String name) {
         String sql = "SELECT 1 FROM photo_likes WHERE owner_id = ? AND photo_name = ? AND viewer_id = ?";
         try (Connection connection = dataSource.getConnection();

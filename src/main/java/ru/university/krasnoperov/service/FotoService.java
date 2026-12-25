@@ -90,7 +90,7 @@ public class FotoService {
         }
     }
 
-    public void rateFoto(UUID urId, UUID targetId, String fotoName){
+    private void validateRating(UUID urId, UUID targetId, String fotoName){
         validate(urId);
         validate(targetId);
 
@@ -99,7 +99,16 @@ public class FotoService {
         }
 
         validateFoto(fotoName);
+    }
+
+    public void rateFoto(UUID urId, UUID targetId, String fotoName){
+        validateRating(urId, targetId, fotoName);
         userFoto.rateFoto(urId, targetId, fotoName);
+    }
+
+    public void removeLike(UUID urId, UUID targetId, String fotoName){
+        validateRating(urId, targetId, fotoName);
+        userFoto.removeLike(urId, targetId, fotoName);
     }
 
     public Optional<Integer> getFotoLikes(UUID urId, UUID targetId, String fotoName){

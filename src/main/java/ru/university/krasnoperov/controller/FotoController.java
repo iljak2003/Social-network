@@ -47,6 +47,16 @@ public class FotoController {
         photos.rateFoto(viewer, id, fotoName);
     }
 
+    @DeleteMapping("/likes")
+    public void unlike(@PathVariable UUID id, @RequestParam UUID viewer, @RequestParam String fotoName) {
+        photos.removeLike(viewer, id, fotoName);
+    }
+
+    @GetMapping("/liked")
+    public boolean liked(@PathVariable UUID id, @RequestParam UUID viewer, @RequestParam String fotoName) {
+        return photos.hasLiked(viewer, id, fotoName);
+    }
+
     @GetMapping("/likes")
     public int likes(@PathVariable UUID id, @RequestParam UUID viewer, @RequestParam String fotoName) {
         return photos.getFotoLikes(viewer, id, fotoName).orElseThrow(FotoNotFoundException::new);

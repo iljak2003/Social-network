@@ -15,7 +15,7 @@ nav{height:100%;gap:30px}
 nav a,.tabs a{font-weight:600;color:var(--muted);height:100%;border-bottom:3px solid transparent;padding-top:3px}
 nav a.active,.tabs a.active,nav a:hover,.tabs a:hover{color:var(--green);border-color:var(--green)}
 #account{margin-left:auto}
-#account .btn{padding:6px 11px;font-size:14px}
+#account button{padding:6px 11px;font-size:14px}
 #account strong{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{padding:44px 0 80px}
 .row{justify-content:space-between}
@@ -68,16 +68,22 @@ label input,label select{font-weight:400}
 .theme1{--bg:#d8e6ff;--fg:#344d87}
 .theme2{--bg:#d8efde;--fg:#225945}
 .theme3{--bg:#f5ddee;--fg:#913d73}
-.editor,.popup{padding:26px;max-width:530px;margin:0 auto 20px}
-.editor form,.popup form,.editor details,.empty .btn{margin-top:20px}
-summary{cursor:pointer;font-weight:600}
-details[open] summary{margin-bottom:10px}
-.popup,.lightbox{display:none}
-.popup:target{display:block}
-.lightbox:target{display:grid;position:fixed;inset:0;background:#11201fed;place-items:center;z-index:2;cursor:zoom-out}
-.lightbox:target::after{content:"×";position:absolute;top:15px;right:28px;color:white;font-size:36px}
-.lightbox img{max-width:94vw;max-height:90vh}
+dialog{width:min(440px,94%);max-height:90dvh;padding:26px;border:1px solid var(--line);border-radius:22px;color:inherit}
+dialog::backdrop{background:#122c2973;backdrop-filter:blur(4px)}
+dialog p,dialog form,.choices{margin-top:18px}
+.choices{display:grid;gap:12px}
+.choices button{justify-content:flex-start;overflow-wrap:anywhere;text-align:left}
+dialog:has(.zoom){width:min(980px,94%)}
+.zoom{display:block;max-height:68vh;max-width:100%;margin:16px auto}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:14px 22px;z-index:5;width:max-content;max-width:92%}
+.error{color:#a63a30;overflow-wrap:anywhere}
+.error:not(:empty){margin-top:14px}
+button:disabled{opacity:.55;cursor:wait}
+.caption .liked svg path{fill:#e51b32;stroke:#e51b32}
+.empty .btn{margin-top:20px}
 .photo{cursor:zoom-in}
+.photo img{display:block}
+
 @media(max-width:850px){
 .bar{height:auto;flex-wrap:wrap;padding-top:14px;gap:10px}
 nav{order:3;flex:0 0 100%;height:48px;justify-content:space-between;gap:8px}
@@ -100,6 +106,3 @@ button,.btn{font-size:14px;padding:9px 11px}
 .cover{height:135px}
 
 }
-
-.like:disabled{opacity:1;cursor:default;color:#be3d54}
-.like:disabled svg{fill:currentColor}

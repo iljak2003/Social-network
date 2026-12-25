@@ -16,6 +16,8 @@ public interface UserFoto {
 
     void rateFoto(UUID viewer, UUID id, String name);
 
+    void removeLike(UUID viewer, UUID id, String name);
+
     boolean hasLiked(UUID viewer, UUID id, String name);
 
     Optional<Integer> getLikes(UUID id, String name);

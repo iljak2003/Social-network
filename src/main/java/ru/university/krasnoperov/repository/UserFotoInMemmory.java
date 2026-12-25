@@ -51,6 +51,14 @@ public class UserFotoInMemmory implements UserFoto {
     }
 
     @Override
+    public void removeLike(UUID viewer, UUID id, String name) {
+        Set<UUID> likes = fotos.getOrDefault(id, Map.of()).get(name);
+        if (likes != null) {
+            likes.remove(viewer);
+        }
+    }
+
+    @Override
     public boolean hasLiked(UUID viewer, UUID id, String name) {
         return fotos.getOrDefault(id, Map.of()).getOrDefault(name, Set.of()).contains(viewer);
     }
